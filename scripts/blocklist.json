@@ -1,0 +1,10 @@
+{
+  "salt_id": "opsgate-local-salt-v1",
+  "token_hashes": [],
+  "plaintext_regexes": [
+    "(?i)sk-[a-z0-9_-]{20,}",
+    "(?i)akia[0-9a-z]{16}",
+    "(?i)[a-z]:\\\\\\\\[^\\n\\r\\t ]+",
+    "(?i)[a-z0-9._%+-]+@delta[a-z0-9.-]*\\.[a-z]{2,}"
+  ]
+}
