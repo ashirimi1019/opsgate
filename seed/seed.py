@@ -93,6 +93,14 @@ def main() -> int:
                 """,
                 (subject_table, subject_id, title, body, subject_table, subject_id, title),
             )
+            conn.execute(
+                """
+                UPDATE approval_cards
+                SET status = 'pending', updated_at = now()
+                WHERE subject_table = %s AND subject_id = %s AND title = %s
+                """,
+                (subject_table, subject_id, title),
+            )
 
     print("Seed data loaded.")
     return 0

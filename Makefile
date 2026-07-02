@@ -1,7 +1,7 @@
-.PHONY: up down migrate seed test sanitize
+.PHONY: up down migrate seed demo test sanitize
 
 up:
-	docker compose up -d db api
+	docker compose up -d db api ui
 
 down:
 	docker compose down
@@ -11,6 +11,11 @@ migrate:
 
 seed:
 	docker compose run --rm api python seed/seed.py
+
+demo:
+	python scripts/check_sanitize.py
+	docker compose ps
+	@echo "Open http://localhost:3000 and follow docs/DEMO.md"
 
 test:
 	docker compose up -d db

@@ -29,6 +29,8 @@ type ChatMessage = {
   text: string;
 };
 
+type ActiveView = "queue" | "detail" | "chat";
+
 const fallbackCards: ApprovalCard[] = [
   {
     id: 1001,
@@ -54,6 +56,7 @@ function App() {
   const [cards, setCards] = useState<ApprovalCard[]>(fallbackCards);
   const [selectedId, setSelectedId] = useState<number>(fallbackCards[0].id);
   const [apiOnline, setApiOnline] = useState(false);
+  const [activeView, setActiveView] = useState<ActiveView>("queue");
   const [receiptId, setReceiptId] = useState<number | null>(null);
   const [chatInput, setChatInput] = useState("Give me a company brief");
   const [messages, setMessages] = useState<ChatMessage[]>([
@@ -65,6 +68,20 @@ function App() {
     () => cards.find((card) => card.id === selectedId) ?? cards[0],
     [cards, selectedId]
   );
+  const viewCopy = {
+    queue: {
+      title: "Approval Queue",
+      body: `${cards.filter((card) => card.status === "pending").length} pending cards`
+    },
+    detail: {
+      title: "Card Detail",
+      body: selectedCard ? `${selectedCard.subject_table} #${selectedCard.subject_id}` : "No card selected"
+    },
+    chat: {
+      title: "Chat",
+      body: apiOnline ? "Connected to OpsGate API" : "Offline fallback visible"
+    }
+  } satisfies Record<ActiveView, { title: string; body: string }>;
 
   useEffect(() => {
     let ignore = false;
@@ -156,9 +173,15 @@ function App() {
           <span>OpsGate</span>
         </div>
         <nav>
-          <a className="nav-item active" href="#queue"><FileCheck2 size={18} /> Approval Queue</a>
-          <a className="nav-item" href="#detail"><Clock3 size={18} /> Card Detail</a>
-          <a className="nav-item" href="#chat"><MessageSquareText size={18} /> Chat</a>
+          <button className={activeView === "queue" ? "nav-item active" : "nav-item"} onClick={() => setActiveView("queue")}>
+            <FileCheck2 size={18} /> Approval Queue
+          </button>
+          <button className={activeView === "detail" ? "nav-item active" : "nav-item"} onClick={() => setActiveView("detail")}>
+            <Clock3 size={18} /> Card Detail
+          </button>
+          <button className={activeView === "chat" ? "nav-item active" : "nav-item"} onClick={() => setActiveView("chat")}>
+            <MessageSquareText size={18} /> Chat
+          </button>
         </nav>
         <div className={apiOnline ? "status online" : "status offline"}>
           <Bot size={17} />
@@ -169,14 +192,15 @@ function App() {
       <section className="workspace">
         <header className="topbar">
           <div>
-            <h1>Approval Queue</h1>
-            <p>{cards.filter((card) => card.status === "pending").length} pending cards</p>
+            <h1>{viewCopy[activeView].title}</h1>
+            <p>{viewCopy[activeView].body}</p>
           </div>
           <span className="rail-label">Human commit rail</span>
         </header>
 
-        <section className="grid">
-          <section className="queue-panel" id="queue">
+        <section className="grid page-grid">
+          {activeView === "queue" && (
+          <section className="queue-panel" id="queue" aria-label="Approval queue page">
             <div className="table-head">
               <span>Card</span>
               <span>Status</span>
@@ -189,6 +213,7 @@ function App() {
                 onClick={() => {
                   setSelectedId(card.id);
                   setReceiptId(null);
+                  setActiveView("detail");
                 }}
               >
                 <span>
@@ -200,8 +225,10 @@ function App() {
               </button>
             ))}
           </section>
+          )}
 
-          <section className="detail-panel" id="detail">
+          {activeView === "detail" && (
+          <section className="detail-panel" id="detail" aria-label="Approval card detail page">
             <div className="detail-header">
               <h2>{selectedCard?.title}</h2>
               <span className={`state ${selectedCard?.status}`}>{selectedCard?.status}</span>
@@ -222,8 +249,10 @@ function App() {
               <strong>{receiptId ? `#${receiptId}` : "Not issued"}</strong>
             </div>
           </section>
+          )}
 
-          <section className="chat-panel" id="chat">
+          {activeView === "chat" && (
+          <section className="chat-panel" id="chat" aria-label="Assistant chat page">
             <div className="chat-stream">
               {messages.map((message) => (
                 <div className={`message ${message.role}`} key={message.id}>
@@ -237,6 +266,7 @@ function App() {
               <button type="submit">Run</button>
             </form>
           </section>
+          )}
         </section>
       </section>
     </main>

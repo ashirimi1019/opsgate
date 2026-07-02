@@ -8,8 +8,16 @@ OpsGate is a sanitized clean-room skeleton of a private production operations sy
 
 ```bash
 docker compose up -d db api ui
+make seed
+make demo
+```
+
+On systems without `make`, use:
+
+```bash
 docker compose run --rm api python seed/seed.py
-docker compose run --rm api pytest -q
+python scripts/check_sanitize.py
+docker compose ps
 ```
 
 Open:
@@ -68,4 +76,10 @@ The private production system adds more integrations, richer operator workflows,
 
 ## Demo
 
-See `docs/DEMO.md` for the 30-second walkthrough script.
+See `docs/DEMO.md` for the 30-second walkthrough script and recording notes.
+
+![OpsGate seeded demo](docs/assets/opsgate-demo.gif)
+
+## Public Audit
+
+See `docs/PUBLIC_AUDIT.md` before changing repository visibility.

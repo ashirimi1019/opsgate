@@ -62,6 +62,10 @@ nav {
   padding: 10px 12px;
   border-radius: 8px;
   font-size: 14px;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  text-align: left;
 }
 
 .nav-item.active,
@@ -134,6 +138,11 @@ small,
   grid-template-columns: minmax(360px, 1.15fr) minmax(320px, 0.85fr);
   grid-template-rows: minmax(390px, auto) minmax(260px, auto);
   gap: 16px;
+}
+
+.page-grid {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto;
 }
 
 .queue-panel,
@@ -222,7 +231,7 @@ small,
 }
 
 .detail-panel {
-  grid-row: span 2;
+  min-height: 520px;
 }
 
 .detail-header {
@@ -352,6 +361,10 @@ input {
 
   nav {
     display: flex;
+  }
+
+  .nav-item {
+    white-space: nowrap;
   }
 
   .status {
