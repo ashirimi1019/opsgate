@@ -7,6 +7,7 @@ WORKDIR /app
 
 COPY pyproject.toml ./
 COPY api ./api
+COPY worker ./worker
 RUN pip install --no-cache-dir -e ".[test]"
 
 COPY seed ./seed

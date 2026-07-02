@@ -6,7 +6,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 
 from api.app.db import run_migrations
-from api.app.routers import companies, contacts, dashboard, tasks, transactions
+from api.app.routers import approvals, assistant, companies, contacts, dashboard, tasks, transactions
 
 
 @asynccontextmanager
@@ -23,6 +23,8 @@ def create_app() -> FastAPI:
     app.include_router(transactions.router)
     app.include_router(tasks.router)
     app.include_router(dashboard.router)
+    app.include_router(assistant.router)
+    app.include_router(approvals.router)
 
     @app.get("/health")
     def health() -> dict[str, str]:
