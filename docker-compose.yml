@@ -1,0 +1,64 @@
+services:
+  db:
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_USER: opsgate
+      POSTGRES_PASSWORD: opsgate
+      POSTGRES_DB: opsgate
+    ports:
+      - "55432:5432"
+    volumes:
+      - opsgate_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U opsgate -d opsgate"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+
+  api:
+    build:
+      context: .
+      dockerfile: api/Dockerfile
+    environment:
+      DATABASE_URL: postgresql://opsgate:opsgate@db:5432/opsgate
+      OPSGATE_TEST_DSN: postgresql://opsgate:opsgate@db:5432/opsgate_test
+      OPSGATE_RUN_MIGRATIONS: "true"
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "8000:8000"
+    command: >
+      sh -c "python -m api.app.db migrate &&
+      uvicorn api.app.main:create_app --factory --host 0.0.0.0 --port 8000"
+
+  worker:
+    build:
+      context: .
+      dockerfile: api/Dockerfile
+    environment:
+      DATABASE_URL: postgresql://opsgate:opsgate@db:5432/opsgate
+    depends_on:
+      db:
+        condition: service_healthy
+    command: python -c "print('worker placeholder ready')"
+
+  ui:
+    image: nginx:alpine
+    ports:
+      - "3000:80"
+    command: >
+      sh -c "echo '<!doctype html><title>OpsGate</title><main>OpsGate UI placeholder</main>'
+      > /usr/share/nginx/html/index.html && nginx -g 'daemon off;'"
+
+  ollama:
+    image: ollama/ollama:latest
+    profiles: ["ollama"]
+    ports:
+      - "11434:11434"
+    volumes:
+      - opsgate_ollama:/root/.ollama
+
+volumes:
+  opsgate_pgdata:
+  opsgate_ollama:
