@@ -44,12 +44,14 @@ services:
     command: python -c "print('worker placeholder ready')"
 
   ui:
-    image: nginx:alpine
+    build:
+      context: .
+      dockerfile: ui/Dockerfile
+    environment:
+      VITE_API_BASE_URL: http://localhost:8000
     ports:
-      - "3000:80"
-    command: >
-      sh -c "echo '<!doctype html><title>OpsGate</title><main>OpsGate UI placeholder</main>'
-      > /usr/share/nginx/html/index.html && nginx -g 'daemon off;'"
+      - "3000:5173"
+    command: npm run dev -- --host 0.0.0.0
 
   ollama:
     image: ollama/ollama:latest

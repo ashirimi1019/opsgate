@@ -78,6 +78,22 @@ def main() -> int:
                 (company_ids[company], f"Review {company} account", company_ids[company], f"Review {company} account"),
             )
 
+        approval_cards = [
+            ("companies", company_ids["Acme"], "Review Acme account", "Approve a seeded follow-up task after checking source rows."),
+            ("transactions", 2, "Confirm Globex transaction", "Evidence packet proposes a status change and requires attestation."),
+        ]
+        for subject_table, subject_id, title, body in approval_cards:
+            conn.execute(
+                """
+                INSERT INTO approval_cards (subject_table, subject_id, title, body, write_path)
+                SELECT %s, %s, %s, %s, 'assistant'
+                WHERE NOT EXISTS (
+                    SELECT 1 FROM approval_cards WHERE subject_table = %s AND subject_id = %s AND title = %s
+                )
+                """,
+                (subject_table, subject_id, title, body, subject_table, subject_id, title),
+            )
+
     print("Seed data loaded.")
     return 0
 
