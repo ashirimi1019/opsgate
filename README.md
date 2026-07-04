@@ -83,3 +83,6 @@ See `docs/DEMO.md` for the 30-second walkthrough script and recording notes.
 ## Public Audit
 
 See `docs/PUBLIC_AUDIT.md` before changing repository visibility.
+
+Contributors: run `make hooks` once to install the pre-commit sanitization gate
+locally. CI runs the same gate plus the full test suite on every push.

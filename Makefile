@@ -1,4 +1,9 @@
-.PHONY: up down migrate seed demo test sanitize
+.PHONY: up down migrate seed demo test sanitize hooks
+
+hooks:
+	cp scripts/hooks/pre-commit .git/hooks/pre-commit
+	chmod +x .git/hooks/pre-commit
+	@echo "pre-commit sanitize gate installed"
 
 up:
 	docker compose up -d db api ui
